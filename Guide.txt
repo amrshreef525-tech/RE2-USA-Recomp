@@ -1,0 +1,83 @@
+RESIDENT EVIL 2  /  USA  /  PLAYSTATION
+Recomp by Amr Shreef
+
+START PLAYING
+
+Open Play\RE2-Launcher.exe. Use Left and Right to choose a campaign, then
+press Enter or the controller's south button. Select New Game on the title
+screen. Load Game is the first entry, so move down once for a new game.
+Choose to use a memory card when prompted. If you see the typewriter before
+starting a new game, select Do not load to return to the title screen.
+
+The launcher chooses Disc 1 for Leon and Disc 2 for Claire. Both campaigns
+use the same memory cards. Keep the whole Play folder together.
+
+GRAPHICS MODS
+
+Choose Graphics Mods in the launcher. The presets select OpenGL and apply
+at the next launch. Individual switches can be combined.
+
+  Recommended    AMD RCAS, SweetFX Vibrance and Curves
+  Cinema         AMD RCAS, SweetFX Curves and Technicolor 2
+  All off        Disable all four effects, keeping other display settings
+
+RCAS sharpens edges. Vibrance boosts muted colors. Curves changes tonal
+contrast. Technicolor 2 adds a more pronounced color grade. Try All off and
+Recommended in the same room to compare. Home opens the in-game menu,
+where Post FX toggles the full post-processing chain for this session.
+Texture filtering, geometry correction and internal resolution are separate.
+
+At 9x, a 320 x 240 scene renders internally at 2880 x 2160 with the original
+4:3 framing. The GPU can reduce the scale if it runs out of texture size.
+The original backgrounds, character meshes and movies remain in use.
+Higher display targets interpolate frames above the original NTSC timing.
+144 Hz is a presentation target. Actual performance varies with the device.
+For ghosting, try 60 Hz. For slow rendering, try 5x or 6x. Software mode
+disables the OpenGL effects, animated trophy cards and inventory panel.
+
+CONTROLS
+
+Move with the left stick, D-pad or arrow keys. Camera-relative movement
+keeps your heading across a camera cut until you change or release the
+input. Full stick travel can trigger running. Aiming uses classic controls.
+Use Controls to test your pad. Advanced offers DirectInput for legacy pads,
+keyboard remapping and the inventory panel. Save changes before leaving.
+The CRT dial toggles scanlines in the launcher. CH cycles pages.
+
+  Action                 Keyboard          Xbox-style controller
+  Move                   Arrow keys        Left stick or D-pad
+  Confirm or interact    X                 A
+  Run or cancel          Z                 X
+  Inventory              S                 B
+  Aim                    W                 RB
+  Pause                  Enter             Start
+  Game tools             Home              Start + Back
+
+  F1   Restore health during active play. Instant death can still occur.
+  F2   Preserve ammunition in a loaded weapon.
+  F3   Increase carried ink ribbons to 99. This changes the saved quantity.
+  F4   Switch between camera-relative and classic movement.
+  F5   Quick save
+  F7   Save slots
+  F9   Quick load
+  F10  Toggle the inventory summary for this session
+
+TROPHIES AND SAVES
+
+There are 27 bronze, 17 silver, 5 gold and 1 platinum trophies. Unlock the
+first 49 to earn Raccoon City Legend. Trophies are local and remain active
+with cheats enabled. The Trophies page lists every condition. Use the
+mouse wheel or left and right arrows to change pages.
+
+Time and movement goals count active play in one session. Item discovery
+persists across both discs. The inventory summary follows the original
+cursor. Use the original menu to equip, inspect and combine items.
+
+Back up Saves and Awards before moving to another build. Quick saves are
+separate for each campaign. Use in-game memory card saves for transfers.
+For build instructions, see README.md in the source package.
+
+Unofficial fan project. Resident Evil belongs to its respective owners.
+PSXRecomp by Matthew Stan. See PSXRecomp-LICENSE.txt and Licenses.
+Graphics credits and licenses are in Mods\Graphics.
+

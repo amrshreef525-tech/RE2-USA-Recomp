@@ -1,0 +1,16 @@
+RE2 USA / OpenGL effects
+Source files downloaded from the upstream projects. SHA-256 hashes in sha256.txt.
+The effects are translated and compiled by graphics.py. No external injector is required.
+
+AMD FidelityFX Super Resolution 1.0 / RCAS only
+https://github.com/GPUOpen-Effects/FidelityFX-FSR/blob/master/ffx-fsr/ffx_fsr1.h
+https://github.com/GPUOpen-Effects/FidelityFX-FSR/blob/master/license.txt
+The FP32 RCAS routine uses guarded reciprocals, denoising, image-edge clamping and fixed sharpening. This integration does not invoke EASU or frame generation.
+
+SweetFX / CeeJayDK
+https://github.com/CeeJayDK/SweetFX/blob/master/Shaders/SweetFX/Vibrance.fx
+https://github.com/CeeJayDK/SweetFX/blob/master/Shaders/SweetFX/Curves.fx
+https://github.com/CeeJayDK/SweetFX/blob/master/Shaders/SweetFX/Technicolor2.fx
+https://github.com/CeeJayDK/SweetFX/blob/master/LICENSE
+Ported to GLSL for the OpenGL composite pass. Vibrance, luminance curves (smoothstep) and Technicolor2 use independent toggles and mild presets. Technicolor2 by Prod80, optimized by CeeJay.dk.
+Both upstream licenses are included. The in-game trophy UI and chimes are original and run offline.
