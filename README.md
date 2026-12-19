@@ -4,6 +4,14 @@
 
 ![English launcher with the two campaign choices](preview/Launcher.png)
 
+## Windows update v1.0.1
+
+The [Windows x64 release](https://github.com/amrshreef525-tech/RE2-USA-Recomp/releases/latest) includes the offline build tools. It retries a stalled disc read that could leave the screen black after entering the blue double doors to the RPD east office. The game reloads the requested data and resumes play. The retry takes about three seconds at normal speed.
+
+Close the game and launcher. Back up `Saves`, `Awards` and `Discs` outside your installation. Extract the full Windows ZIP over the existing installation, replacing files. Open `RE2-Launcher.exe` and let it rebuild both campaigns once. It reuses the installed tracks. If you use a fresh folder, restore the three folders before launching. Try the affected state or a save from before the doors.
+
+The instructions below cover building from source. The packaged Windows setup uses `DiscSetup.cs` to manage local upgrades. Build `test_disc_retry.cpp` twice with `-DRE2_DISC=1` and `-DRE2_DISC=2` to check the recovery logic without game data.
+
 ## What you need
 
 - Windows x64, .NET Framework 4.x and a GPU with OpenGL 3.3 for the enhanced renderer.

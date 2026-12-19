@@ -41,6 +41,9 @@ def patch_game(root,name):
     c=enhance(c,rt,local,disc)
     from expansion import update
     c=update(c,rt,local,disc)
+    shutil.copyfile(local/'re2_disc_retry.h',rt/'re2_disc_retry.h')
+    c=once(c,'#include "re2_assists.h"','#include "re2_assists.h"\n#include "re2_disc_retry.h"')
+    c=once(c,active.strip(),'if (!psx_netplay_active() && fntrace_is_game_started() && !pause_menu_open) re2disc::watch.tick();\n    '+active.strip())
     src.write_bytes(c.encode('latin1'))
     edit(rt/'interrupts.c',timer)
     header=rt.parent/'include/psx_pause_menu.h'
