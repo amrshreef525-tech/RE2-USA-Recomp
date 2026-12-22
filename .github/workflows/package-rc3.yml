@@ -1,31 +1,33 @@
-name: Package RE2 USA RC3
+name: Promote tested RE2 USA build
 on:
   push:
     branches: [package-v1.0.2-rc3]
 permissions:
   contents: write
 jobs:
-  release:
-    runs-on: windows-2022
-    timeout-minutes: 12
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 172a60e90ebc3a027cbd9ece48f4fe840e9d5822
-          persist-credentials: false
-      - name: Build Windows package from pinned v1.0.1 runtime
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          Invoke-WebRequest 'https://github.com/amrshreef525-tech/RE2-USA-Recomp/releases/download/v1.0.1/RE2-USA-Recomp-v1.0.1-Windows-x64.zip' -OutFile base.zip
-          python package.py base.zip
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          git archive --format=zip -o RE2-USA-Recomp-v1.0.2-rc3-Source.zip HEAD
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Get-FileHash RE2-USA-Recomp-v1.0.2-rc3-*.zip
-      - name: Publish prerelease for this commit
-        shell: pwsh
+      - name: Verify existing assets and promote the tested release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create v1.0.2-rc3 RE2-USA-Recomp-v1.0.2-rc3-Windows-x64.zip RE2-USA-Recomp-v1.0.2-rc3-Source.zip --repo amrshreef525-tech/RE2-USA-Recomp --target 172a60e90ebc3a027cbd9ece48f4fe840e9d5822 --prerelease --latest=false --title "Resident Evil 2 USA v1.0.2 RC3 – Dark Room controls and RecompLauncher setup" --notes "Camera-relative movement now preserves Dark Room choices and resumes after dialogue. Adds RecompLauncher Easy Setup and direct Play. Back up Saves, Awards, Discs and display.ini before upgrading. The first launch rebuilds both campaigns from your own USA discs. Tested with Leon in an emulator harness. Full Windows gameplay and Claire still need verification. See TESTING.txt."
+          set -euo pipefail
+          api="repos/$GH_REPO/releases"
+          tag=v1.0.2-rc3
+          gh api "$api/tags/$tag" > before.json
+          jq -e '.draft==false and ([.assets[]|select(.state=="uploaded" and .size>0)|.name]|sort)==["RE2-USA-Recomp-v1.0.2-rc3-Source.zip","RE2-USA-Recomp-v1.0.2-rc3-Windows-x64.zip"]' before.json
+          gh api "$api/latest" --jq .tag_name | grep -Ex 'v1\.0\.1|v1\.0\.2-rc3'
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "172a60e90ebc3a027cbd9ece48f4fe840e9d5822"
+          gh release edit "$tag" --prerelease=false --latest --title "Resident Evil 2 USA v1.0.2 (RC3 build) – Dark Room controls and RecompLauncher setup" --notes "Camera-relative movement now preserves Dark Room outfit choices and resumes when the dialogue closes. Includes RecompLauncher Easy Setup and direct Play. Download the Windows x64 ZIP to play. Back up Saves, Awards, Discs and display.ini before upgrading. The first launch rebuilds both campaigns from your own USA discs. This release uses the same files as the tested RC3 build."
+          for i in 1 2 3 4 5; do
+            gh api "$api/latest" > latest.json
+            if jq -e --slurpfile b before.json '.id==$b[0].id and .prerelease==false and .draft==false and ([.assets[].id]|sort)==([$b[0].assets[].id]|sort)' latest.json; then
+              jq '{tag_name,prerelease,draft,html_url,assets:[.assets[]|{name,size}]}' latest.json
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
