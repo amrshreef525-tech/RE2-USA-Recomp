@@ -1,0 +1,15 @@
+Resident Evil 2 USA   /   Windows x64   /   v1.0.2-rc3
+Amr Shreef
+
+Close the game. Back up Saves, Awards, Discs and display.ini outside the
+install directory. Extract the complete ZIP to a writable folder. Restore
+your backups if moving to a fresh installation. Keep both USA discs handy.
+
+Use Easy Setup in RecompLauncher or run RE2-Launcher.exe. Allow one offline
+rebuild for each campaign. Start from the launcher instead of opening an
+older campaign EXE directly. See TESTING.txt for input formats.
+
+The Dark Room locker now accepts horizontal choices with camera-relative
+movement enabled. To restore the uniform, interact again and select Original.
+This candidate needs a final test on Windows. Include the character, scenario
+and input device in feedback. Never attach your disc images.

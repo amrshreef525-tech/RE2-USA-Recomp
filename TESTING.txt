@@ -1,0 +1,22 @@
+RE2 USA v1.0.2-rc3 | Windows x64 | Amr Shreef
+Private test candidate. Back up Saves, Awards, Discs and your INI files first.
+Extract to a separate writable folder. Do not upload your discs or saves.
+
+RecompLauncher: use Developer tools to add the extracted build. Select the
+original US two-track discs in order (SLUS-00421, SLUS-00592). Use a CUE
+with two quoted BIN filenames beside it, or the standard (Track 1).bin
+with (Track 2).bin beside it. Extract ZIPs before using Easy Setup.
+Standalone: RE2-Launcher.exe still accepts the two original ZIPs.
+Setup runs offline. RC3 rebuilds older campaigns once from the installed tracks.
+Check both characters and a second launch without picking the discs again.
+
+Play starts the selected campaign directly. For the RE2 menu, change On Play
+to Show RE2 menu, or open RE2-Launcher.exe without arguments.
+
+Dark Room test
+Leave camera-relative movement on. Use the Special Key and try both
+outfits. Return to the locker and choose Original after each change.
+Check movement after exiting. Try both a controller and keyboard.
+F4 switches to Classic if needed. Do not include disc files in reports.
+Log: Logs/session.log. Note character, scenario, input device and result.
+Check the east office doors, memory cards and local trophies before publishing.

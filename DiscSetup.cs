@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using System.Reflection;
-[assembly:AssemblyVersion("1.0.1.0")]
+[assembly:AssemblyVersion("1.0.2.0")]
 [assembly:AssemblyCompany("Amr Shreef")]
 [assembly:AssemblyProduct("RE2 USA Recomp")]
 [assembly:AssemblyTitle("RE2 USA Launcher")]
@@ -26,7 +26,13 @@ sealed class DiscSetup : Form {
  static bool Imported(int i){
   return File.Exists(Path.Combine(Disc(i),NameOf(i)+".cue")) && File.Exists(Path.Combine(Disc(i),Track(i,1))) && File.Exists(Path.Combine(Disc(i),Track(i,2)));
  }
- static bool Ready(int i){return Imported(i)&&File.Exists(Game(i))&&File.Exists(Path.Combine(Base,who[i],"built-v101.ok"));}
+ static long TrackBytes(int i,int j){return j==2?37396800L:i==0?619490928L:627927552L;}
+ static bool Ready(int i){
+  if(!Imported(i)||!File.Exists(Game(i))||!File.Exists(Path.Combine(Base,who[i],"built-v102rc3.ok")))return false;
+  return new FileInfo(Game(i)).Length>0 && new FileInfo(Path.Combine(Disc(i),NameOf(i)+".cue")).Length>0 &&
+   new FileInfo(Path.Combine(Disc(i),Track(i,1))).Length==TrackBytes(i,1) &&
+   new FileInfo(Path.Combine(Disc(i),Track(i,2))).Length==TrackBytes(i,2);
+ }
  Label[] paths=new Label[2];Button[] pick=new Button[2];
  string[] src=new string[2]; Label status;ProgressBar progress; Button go;
  bool busy;
@@ -43,7 +49,7 @@ sealed class DiscSetup : Form {
   FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
   AutoScaleMode=AutoScaleMode.None;ClientSize=new Size(692,455);BackColor=Color.FromArgb(7,18,16);
   Color mint=Color.FromArgb(128,255,195),dim=Color.FromArgb(188,210,199);
-  TextAt("RE2    /    USA     +     WINDOWS x64                                     AMR SHREEF    /    v1.0.1",30,20,635,24,10,mint);
+  TextAt("RE2    /    USA     +     WINDOWS x64                                     AMR SHREEF    /    v1.0.2 RC2",30,20,635,24,10,mint);
   TextAt("Set up your discs",28,46,625,46,23,Color.White);
   TextAt("Choose each original US disc ZIP or its first BIN track. Keep Track 2 beside Track 1.\nSetup runs offline. Allow 3 GB of free space and a few minutes for the first build.",31,100,645,52,10.5f,dim);
   for(int j=0;j<2;j++){
@@ -60,7 +66,7 @@ sealed class DiscSetup : Form {
   FormClosing+=delegate(object a,FormClosingEventArgs b){if(busy)b.Cancel=true;};
   Search(Path.Combine(Base,"Discs"));Search(Base);RefreshPaths();
   if(Imported(0)&&Imported(1)){
-   Text="RE2 USA   /   Update to v1.0.1";
+   Text="RE2 USA   /   Update to v1.0.2 RC2";
    status.Text="Updating both campaigns from your installed discs. Your saves and awards stay in place.";
    go.Text="Rebuild & play";
    Shown+=delegate{StartBuild();};
@@ -93,7 +99,40 @@ sealed class DiscSetup : Form {
    }catch(Exception err){BeginInvoke(new Action(delegate{busy=false;RefreshPaths();status.Text="Setup stopped. Check the files or try another writable folder.";MessageBox.Show(this,err.GetBaseException().Message,"RE2 USA / Setup",MessageBoxButtons.OK,MessageBoxIcon.Warning);}));}
   });
  }
+ public static bool BothReady(){return Ready(0)&&Ready(1);}
+ public static int Prepare(string[] args){
+  Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),new UTF8Encoding(false)){AutoFlush=true});
+  bool fresh;
+  using(var gate=new System.Threading.Mutex(true,@"Local\RE2_USA_SLUS00421",out fresh)){
+   if(!fresh){Console.WriteLine("Close the game and launcher before setup.");return 1;}
+   try{
+    string[] paths=new string[2];
+    foreach(string arg in args){
+     if(arg=="--prepare")continue;
+     int i=arg.StartsWith("--disc1=",StringComparison.Ordinal)?0:arg.StartsWith("--disc2=",StringComparison.Ordinal)?1:-1;
+     if(i<0||paths[i]!=null)throw new ArgumentException("Expected --disc1=PATH and --disc2=PATH.");
+     paths[i]=arg.Substring(8);
+    }
+    Cleanup();
+    if(BothReady()){Console.WriteLine("progress 1 Already built");return 0;}
+    Install(paths,(n,msg)=>Console.WriteLine("progress "+(n/200.0).ToString("0.000",System.Globalization.CultureInfo.InvariantCulture)+" "+msg));
+    Console.WriteLine("progress 1 Ready");return 0;
+   }catch(Exception e){Console.WriteLine(e.GetBaseException().Message);return 1;}
+  }
+ }
+ static void Cleanup(){
+  string parent=Path.Combine(Base,"Discs");
+  if(!Directory.Exists(parent))return;
+  foreach(string d in Directory.GetDirectories(parent,"Stage-*")){
+   Guid id;
+   if(!Guid.TryParseExact(Path.GetFileName(d).Substring(6),"N",out id)||(File.GetAttributes(d)&FileAttributes.ReparsePoint)!=0)continue;
+   // Only clean files our own importer creates. Keep any other contents.
+   for(int i=0;i<2;i++)foreach(string f in new[]{Track(i,1),Track(i,2),NameOf(i)+".cue"})File.Delete(Path.Combine(d,f));
+   if(!Directory.EnumerateFileSystemEntries(d).Any())Directory.Delete(d);
+  }
+ }
  public static bool Ensure(){
+  Cleanup();
   if(Ready(0)&&Ready(1))return true;
   using(var f=new DiscSetup())return f.ShowDialog()==DialogResult.OK;
  }
@@ -102,7 +141,7 @@ sealed class DiscSetup : Form {
  }
  static void Verify(int i,string dir,int j){
   var file=Path.Combine(dir,Track(i,j));
-  if(new FileInfo(file).Length!=(j==2?37396800L:i==0?619490928L:627927552L)||Hash(file)!=(j==1?trHash[i]:"ce5509fad13f6210656c9d29fb536b47abe5f824467177652c91b5c500470c77"))
+  if(new FileInfo(file).Length!=TrackBytes(i,j)||Hash(file)!=(j==1?trHash[i]:"ce5509fad13f6210656c9d29fb536b47abe5f824467177652c91b5c500470c77"))
    throw new InvalidDataException("Disc "+(i+1)+", track "+j+" does not match the original USA release. Please check the disc and edition.");
  }
  static void CopyTrack(Stream input,string dest,long size){
@@ -117,20 +156,27 @@ sealed class DiscSetup : Form {
   if(Imported(i)){Verify(i,Disc(i),1);Verify(i,Disc(i),2);return;}
   string tmp=Path.Combine(parent,"Stage-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(tmp);
   try{
-   if(source==null)throw new FileNotFoundException("Missing disc "+(i+1));
+   if(String.IsNullOrWhiteSpace(source)||!File.Exists(source))throw new FileNotFoundException("Missing disc "+(i+1));
    if(source.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)){
     using(var z=ZipFile.OpenRead(source)){
      for(int j=1;j<=2;j++){
-      long size=j==2?37396800:i==0?619490928:627927552;
+      long size=TrackBytes(i,j);
       var files=z.Entries.Where(e=>e.Name.EndsWith(".bin",StringComparison.OrdinalIgnoreCase)&&e.Length==size).ToArray();
       if(files.Length!=1)throw new InvalidDataException("Disc "+(i+1)+" must contain the two original USA BIN tracks.");
       using(var data=files[0].Open())CopyTrack(data,Path.Combine(tmp,Track(i,j)),size);
      }
     }
    }else{
+    if(source.EndsWith(".cue",StringComparison.OrdinalIgnoreCase)){
+     if(new FileInfo(source).Length>65536)throw new InvalidDataException("CUE file too large.");
+     var bins=File.ReadAllLines(source).Select(line=>System.Text.RegularExpressions.Regex.Match(line,@"^\s*FILE\s+""([^""]+\.bin)""\s+BINARY\s*$",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Where(m=>m.Success).Select(m=>m.Groups[1].Value).ToArray();
+     if(bins.Length!=2||bins.Any(n=>Path.GetFileName(n)!=n))throw new InvalidDataException("Choose a two-track USA CUE with its BIN files beside it.");
+     for(int j=0;j<2;j++)File.Copy(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(source)),bins[j]),Path.Combine(tmp,Track(i,j+1)));
+    }else{
     var second=System.Text.RegularExpressions.Regex.Replace(source,@"(?i)track 1\)\.bin$","Track 2).bin");
     if(second==source||!File.Exists(second))throw new InvalidDataException("Choose the (Track 1).bin file with its matching (Track 2).bin alongside.");
     File.Copy(source,Path.Combine(tmp,Track(i,1)));File.Copy(second,Path.Combine(tmp,Track(i,2)));
+    }
    }
    Verify(i,tmp,1);Verify(i,tmp,2);
    File.WriteAllText(Path.Combine(tmp,NameOf(i)+".cue"),"FILE \""+Track(i,1)+"\" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\nFILE \""+Track(i,2)+"\" BINARY\r\n  TRACK 02 AUDIO\r\n    INDEX 00 00:00:00\r\n    INDEX 01 00:02:00\r\n",Encoding.ASCII);
@@ -150,7 +196,13 @@ sealed class DiscSetup : Form {
    if(Ready(i))continue;
    string dir=Path.Combine(Base,who[i]),prefix="Disc "+(i+1)+"  /  "+who[i]+"     ";
    report(100*i+1,prefix+"Checking your disc and importing both tracks...");
-   Import(i,sources[i]);report(100*i+12,prefix+"Preparing the original executable...");
+   try{Import(i,sources[i]);}
+   catch(Exception ex){
+    if(ex is InvalidDataException || ex is FileNotFoundException)
+     throw new InvalidDataException("wrong-input disc"+(i+1)+" "+ex.Message);
+    throw;
+   }
+   report(100*i+12,prefix+"Preparing the original executable...");
    string input=Directory.CreateDirectory(Path.Combine(dir,"input")).FullName;
    string exe=Path.Combine(input,ids[i]);
    using(var b=File.OpenRead(Path.Combine(Disc(i),Track(i,1))))
@@ -167,11 +219,12 @@ sealed class DiscSetup : Form {
     lock(units){done++;report(100*i+15+80*done/units.Length,prefix+"Building locally   "+done+" / "+units.Length);}
    });
    report(100*i+96,prefix+"Linking the Windows build...");
-   string tmp=Path.Combine(dir,"RE2-"+who[i]+"-v101.tmp");
-   Run(dir,"ld.lld.exe","@link.rsp -o "+Path.GetFileName(tmp));
+   string tmp=Path.Combine(dir,"RE2-"+who[i]+"-v102rc3.tmp");
+   Run(dir,"clang-22.exe","@compile.rsp ../Source/dialog.c -o dialog.obj");
+   Run(dir,"ld.lld.exe","@link.rsp dialog.obj -o "+Path.GetFileName(tmp));
    if(File.Exists(Game(i)))File.Replace(tmp,Game(i),null);
    else File.Move(tmp,Game(i));
-   File.WriteAllText(Path.Combine(dir,"built-v101.ok"),"1.0.1");
+   File.WriteAllText(Path.Combine(dir,"built-v102rc3.ok"),"1.0.2-rc3");
    foreach(string u in units){File.Delete(Path.Combine(dir,u));File.Delete(Path.Combine(dir,u.Substring(0,u.Length-4)));}
    File.Delete(exe);report(100*i+100,prefix+"Ready");
   }

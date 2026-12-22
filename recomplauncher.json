@@ -1,0 +1,792 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Resident Evil 2",
+  "repo": "amrshreef525-tech/RE2-USA-Recomp",
+  "inputs": [
+    {
+      "id": "disc1",
+      "role": "disc",
+      "label": "Disc 1 (.cue or Track 1.bin)",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "cue",
+            "bin"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "SLUS-00421"
+        ]
+      },
+      "dumps": [
+        {
+          "name": "USA Leon SLUS-00421",
+          "size": 619490928,
+          "crc32": "940c0934"
+        }
+      ]
+    },
+    {
+      "id": "disc2",
+      "role": "disc",
+      "label": "Disc 2 (.cue or Track 1.bin)",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "cue",
+            "bin"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "SLUS-00592"
+        ]
+      },
+      "dumps": [
+        {
+          "name": "USA Claire SLUS-00592",
+          "size": 627927552,
+          "crc32": "943d695e"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "RE2-Launcher.exe"
+    ],
+    "args": [
+      "--play"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "RE2-Launcher.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--disc1={input:disc1}",
+      "--disc2={input:disc2}"
+    ],
+    "keeps_copy": true,
+    "done": [
+      "{install}/Leon/RE2-Leon.exe",
+      "{install}/Leon/built-v102rc3.ok",
+      "{install}/Discs/Leon/Resident Evil 2 (USA) (Disc 1).cue",
+      "{install}/Discs/Leon/Resident Evil 2 (USA) (Disc 1) (Track 1).bin",
+      "{install}/Discs/Leon/Resident Evil 2 (USA) (Disc 1) (Track 2).bin",
+      "{install}/Claire/RE2-Claire.exe",
+      "{install}/Claire/built-v102rc3.ok",
+      "{install}/Discs/Claire/Resident Evil 2 (USA) (Disc 2).cue",
+      "{install}/Discs/Claire/Resident Evil 2 (USA) (Disc 2) (Track 1).bin",
+      "{install}/Discs/Claire/Resident Evil 2 (USA) (Disc 2) (Track 2).bin"
+    ]
+  },
+  "saves": [
+    "{install}/Saves",
+    "{install}/Awards"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{install}/Discs"
+      }
+    ],
+    "mods": [
+      {
+        "path": "{install}/Mods"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}/Logs"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "open": "mods"
+    }
+  ],
+  "config": [
+    {
+      "format": "ini",
+      "file": [
+        {
+          "path": "{install}/display.ini"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "startup",
+      "label": "On Play",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Start selected campaign",
+          "args": []
+        },
+        {
+          "label": "Show RE2 menu",
+          "args": [
+            "--show-menu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disc",
+      "label": "Selected campaign",
+      "choices": [
+        {
+          "label": "Leon",
+          "set": {
+            "disc": "0"
+          }
+        },
+        {
+          "label": "Claire",
+          "set": {
+            "disc": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "disc": "0"
+      }
+    },
+    {
+      "id": "move",
+      "label": "Movement",
+      "choices": [
+        {
+          "label": "Classic",
+          "set": {
+            "move": "0"
+          }
+        },
+        {
+          "label": "Camera-relative",
+          "set": {
+            "move": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "move": "1"
+      }
+    },
+    {
+      "id": "scale",
+      "label": "Resolution scale",
+      "choices": [
+        {
+          "label": "1x",
+          "set": {
+            "scale": "0"
+          }
+        },
+        {
+          "label": "3x",
+          "set": {
+            "scale": "1"
+          }
+        },
+        {
+          "label": "5x",
+          "set": {
+            "scale": "2"
+          }
+        },
+        {
+          "label": "6x",
+          "set": {
+            "scale": "3"
+          }
+        },
+        {
+          "label": "9x",
+          "set": {
+            "scale": "4"
+          }
+        }
+      ],
+      "defaults": {
+        "scale": "4"
+      }
+    },
+    {
+      "id": "fps",
+      "label": "Display target",
+      "choices": [
+        {
+          "label": "60 Hz",
+          "set": {
+            "fps": "0"
+          }
+        },
+        {
+          "label": "75 Hz",
+          "set": {
+            "fps": "1"
+          }
+        },
+        {
+          "label": "90 Hz",
+          "set": {
+            "fps": "2"
+          }
+        },
+        {
+          "label": "120 Hz",
+          "set": {
+            "fps": "3"
+          }
+        },
+        {
+          "label": "144 Hz",
+          "set": {
+            "fps": "4"
+          }
+        },
+        {
+          "label": "Auto",
+          "set": {
+            "fps": "5"
+          }
+        }
+      ],
+      "defaults": {
+        "fps": "4"
+      }
+    },
+    {
+      "id": "filter",
+      "label": "Texture filtering",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "filter": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "filter": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "filter": "1"
+      }
+    },
+    {
+      "id": "smooth",
+      "label": "Anti-aliasing",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "smooth": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "smooth": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "smooth": "1"
+      }
+    },
+    {
+      "id": "window",
+      "label": "Window mode",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "window": "0"
+          }
+        },
+        {
+          "label": "Maximized",
+          "set": {
+            "window": "1"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "window": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "window": "1"
+      }
+    },
+    {
+      "id": "osd",
+      "label": "Frame counter",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "osd": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "osd": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "osd": "0"
+      }
+    },
+    {
+      "id": "run",
+      "label": "Auto-run at full tilt",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "run": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "run": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "run": "1"
+      }
+    },
+    {
+      "id": "dead",
+      "label": "Stick dead zone",
+      "choices": [
+        {
+          "label": "10%",
+          "set": {
+            "dead": "0"
+          }
+        },
+        {
+          "label": "15%",
+          "set": {
+            "dead": "1"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "dead": "2"
+          }
+        },
+        {
+          "label": "25%",
+          "set": {
+            "dead": "3"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "dead": "4"
+          }
+        }
+      ],
+      "defaults": {
+        "dead": "2"
+      }
+    },
+    {
+      "id": "flow",
+      "label": "Motion estimation",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "flow": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "flow": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "flow": "1"
+      }
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "choices": [
+        {
+          "label": "OpenGL",
+          "set": {
+            "renderer": "0"
+          }
+        },
+        {
+          "label": "Software",
+          "set": {
+            "renderer": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "renderer": "0"
+      }
+    },
+    {
+      "id": "perspective",
+      "label": "Perspective correction",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "perspective": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "perspective": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "perspective": "1"
+      }
+    },
+    {
+      "id": "fxaa",
+      "label": "FXAA",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "fxaa": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "fxaa": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "fxaa": "1"
+      }
+    },
+    {
+      "id": "pgxp",
+      "label": "PGXP geometry correction",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "pgxp": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "pgxp": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "pgxp": "1"
+      }
+    },
+    {
+      "id": "interp",
+      "label": "Frame interpolation",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "interp": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "interp": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "interp": "1"
+      }
+    },
+    {
+      "id": "mix",
+      "label": "Wider stereo mix",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "mix": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "mix": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "mix": "0"
+      }
+    },
+    {
+      "id": "skip",
+      "label": "Skip movies",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "skip": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "skip": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "skip": "0"
+      }
+    },
+    {
+      "id": "legacy",
+      "label": "Legacy controllers",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "legacy": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "legacy": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "legacy": "0"
+      }
+    },
+    {
+      "id": "chime",
+      "label": "Trophy sound",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "chime": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "chime": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "chime": "1"
+      }
+    },
+    {
+      "id": "rcas",
+      "label": "AMD RCAS",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "rcas": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "rcas": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "rcas": "1"
+      }
+    },
+    {
+      "id": "grade",
+      "label": "Lighting and contrast",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "grade": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "grade": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "grade": "1"
+      }
+    },
+    {
+      "id": "vibrance",
+      "label": "Vibrance",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "vibrance": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "vibrance": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "vibrance": "1"
+      }
+    },
+    {
+      "id": "curves",
+      "label": "Curves",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "curves": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "curves": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "curves": "1"
+      }
+    },
+    {
+      "id": "film",
+      "label": "Technicolor 2",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "film": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "film": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "film": "0"
+      }
+    },
+    {
+      "id": "kit",
+      "label": "Inventory panel",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "kit": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "kit": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "kit": "1"
+      }
+    },
+    {
+      "id": "crt",
+      "label": "CRT scanlines",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "crt": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "crt": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "crt": "1"
+      }
+    }
+  ],
+  "system": {
+    "minimum": {
+      "os": "Windows x64",
+      "gpu": "OpenGL 3.3 for the enhanced renderer"
+    },
+    "notes": ".NET Framework 4.x"
+  },
+  "exit_codes": {
+    "3": "Campaign files are missing or incomplete. Run Easy Setup again.",
+    "4": "Could not start the campaign. Check Logs/session.log."
+  }
+}

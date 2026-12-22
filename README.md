@@ -1,5 +1,15 @@
 # Resident Evil 2 USA Recomp
 
+<a href="https://recomplauncher.com/game/re2-usa-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+## How to play the Windows v1.0.2-rc3 candidate
+
+Extract the Windows ZIP to a writable folder. Back up Saves, Awards, Discs and display.ini before upgrading. Keep both USA discs installed. RC3 rebuilds both campaigns once. Use RecompLauncher Easy Setup with Disc 1 and Disc 2 in order, or open RE2-Launcher.exe to import ZIPs. Play starts the selected campaign directly. Choose Show RE2 menu to open the standalone menu.
+
+Camera-relative movement now passes directional input through during the Dark Room dialogue. Use Left, Right or Cancel and return to the locker to choose Original. F4 remains available as a fallback. See VALIDATION.md for test coverage.
+
+To package on Windows, run `python package.py path/to/original-v1.0.1-Windows-x64.zip` with Python 3 and .NET Framework 4.5+ compiler. The pinned runtime objects use portable.py to route the movement mode check to dialog.c, compiled locally during setup. Full source builds use the same guard in steering.h.
+
 **A Windows build kit by Amr Shreef** for the original US PlayStation release. Choose Leon or Claire in an English CRT-style launcher. Both campaigns share memory cards and a collection of 50 local trophies.
 
 ![English launcher with the two campaign choices](preview/Launcher.png)

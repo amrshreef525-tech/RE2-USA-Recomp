@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include "prompt_nav.h"
 namespace re2move {
 static int setting(const char *name,int def,int lo,int hi) {
     const char* s=std::getenv(name);
@@ -33,7 +34,7 @@ static uint16_t steer(uint16_t held,int ax,int ay,unsigned hp) {
     }
     if(!modern || (held&0x3f09) || psx_read_byte(hp-(RE2_DISC==1?0xbfc0:0xbf40))!=2 ||
        psx_read_byte(hp-0x152)!=1 || psx_read_byte(hp-0x151)>3 ||
-       psx_read_half(hp-0x15a)!=0 || !psx_read_half(hp) || psx_read_half(hp)>255) {
+       re2_dialog_active(hp) || psx_read_half(hp-0x15a)!=0 || !psx_read_half(hp) || psx_read_half(hp)>255) {
         engaged=false; return held;
     }
     const unsigned m=hp+0xcda6;

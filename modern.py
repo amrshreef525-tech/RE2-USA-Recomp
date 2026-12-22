@@ -6,6 +6,7 @@ def enhance(c,rt,local,disc):
         if c.count(key)!=1:raise ValueError('Incompatible controller or renderer: '+key)
         c=c.replace(key,s+'\n    '+key)
     shutil.copyfile(local/'steering.h',rt/'steering.h')
+    shutil.copyfile(local/'prompt_nav.h',rt/'prompt_nav.h')
     before("static void sample_pad_into_sio(int override) {",'#define RE2_DISC %d\n#include "steering.h"'%disc)
     c=c.replace('if (!capture_pad_slot(s, &pad)) continue;  /* no device in this port */',
                 'if (!capture_pad_slot(s, &pad)) continue;\n        if(s==0 && !psx_netplay_active()) re2move::sample(pad);')

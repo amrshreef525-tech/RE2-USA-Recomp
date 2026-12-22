@@ -9,6 +9,14 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using System.Linq;
 
+static class Entry {
+    [STAThread] static int Main(string[] args){
+#if PORTABLE
+        if(args.Contains("--prepare"))return DiscSetup.Prepare(args);
+#endif
+        return Studio.StartUI(args.Contains("--play"),args.Contains("--show-menu"));
+    }
+}
 sealed class Studio : Form {
     [DllImport("RE2-Pad.dll",CallingConvention=CallingConvention.Cdecl)]
     static extern IntPtr pollPad([Out] int[] values);
@@ -34,7 +42,7 @@ sealed class Studio : Form {
     int[] caps={4,5,1,1,2,1,1,1,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
     int flags,page,hover=-1,focus=-1,pressed=-1,wasPad,holdStart;
     string root,padName="";
-    bool missing,primed;
+    bool missing,primed,classicOnce;
     readonly int[] pad=new int[7];
     Image[] covers=new Image[2];
     Process game;
@@ -62,8 +70,8 @@ sealed class Studio : Form {
         if(!File.Exists(file("display.ini")))return;
         foreach(string row in File.ReadAllLines(file("display.ini"))){
             string[] a=row.Split('=');
-            if(a.Length==2 && a[0]=="crt"){crt=a[1]!="0";continue;}
-            int i=Array.IndexOf(keys,a[0]);
+            if(a.Length==2 && a[0].Trim()=="crt"){crt=a[1].Trim()!="0";continue;}
+            int i=Array.IndexOf(keys,a[0].Trim());
             if(i>=0 && a.Length==2 && int.TryParse(a[1],out n) && n>=0 && n<=caps[i])settings[i]=n;
         }
     }
@@ -103,6 +111,7 @@ sealed class Studio : Form {
             else if(page==0){
                 if((down&8192)!=0)Change(9,0);
                 if((down&16384)!=0)Change(9,1);
+                if((down&8)!=0){classicOnce=!classicOnce;Invalidate();}
                 if((down&65)!=0)Launch(settings[9]);
             }else{
                 if((down&((1<<11)|(1<<13)))!=0)Cycle(-1);
@@ -115,7 +124,7 @@ sealed class Studio : Form {
     void Tick(object sender,EventArgs e){
         if(game!=null){
             if(!game.HasExited)return;
-            int code=game.ExitCode;game.Dispose();game=null;Enabled=true;
+            int code=game.ExitCode;Note("Exit code "+code);game.Dispose();game=null;Enabled=true;
             Reload();Show();Activate();primed=false;Invalidate();
             if(code!=0)Warn("The game exited with code "+code+". Try a lower resolution in Display.");
         }
@@ -144,7 +153,17 @@ sealed class Studio : Form {
             (settings[21]==1?";contrast=102;saturation=101;gamma=104;dedither=1":"");
         return p;
     }
-    void Launch(int i){
+    void Note(string line){
+        try{
+            string dir=Directory.CreateDirectory(file("Logs")).FullName;
+            string log=Path.Combine(dir,"session.log");
+            if(new FileInfo(log).Exists && new FileInfo(log).Length>65536){
+                File.Copy(log,Path.Combine(dir,"previous.log"),true);File.Delete(log);
+            }
+            File.AppendAllText(log,DateTime.UtcNow.ToString("o")+" "+line+Environment.NewLine);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+    void Launch(int i,bool direct=false){
         if(game!=null)return;
         try{
             string media=Path.Combine(root,"Discs",names[i]);
@@ -158,9 +177,13 @@ sealed class Studio : Form {
                 string path=Path.Combine(backup,"card1-"+id+".mcd");
                 if(!File.Exists(path))File.Copy(cardPath,path);
             }
-            Change(9,i);ClosePad();
-            game=Process.Start(Config(i));Hide();Enabled=false;
-        }catch(Exception ex){Warn(ex.Message);}
+            if(!direct){Change(9,i);ClosePad();}
+            var request=Config(i);
+            if(classicOnce)request.EnvironmentVariables["RE2_MOVE"]="0";
+            game=Process.Start(request);
+            Note(names[i]+" start, movement="+request.EnvironmentVariables["RE2_MOVE"]+", renderer="+settings[11]);
+            classicOnce=false;if(!direct){Hide();Enabled=false;}
+        }catch(Exception ex){if(direct)Note("Launch failed: "+ex.GetType().Name);else Warn(ex.Message);}
     }
     void Browse(){try{Process.Start(new ProcessStartInfo{FileName=Directory.CreateDirectory(file("Saves")).FullName,UseShellExecute=true});}catch(Exception ex){Warn(ex.Message);}}
     const int W=1040,H=690;
@@ -337,7 +360,7 @@ sealed class Studio : Form {
         Box(34,465,278,45,10,medal?edge:card,edge);
         Glyph(5,62,487,C(0xFFCF77));Mono(got.Count(t=>t).ToString("00")+" / 50",91,465,104,44,17,C(0xFFCF77));
         RightLabel("Trophies",175,464,115,44,17,ink,true);
-        RightLabel("Quick settings",441,470,343,38,21,ink,true);
+        Act(52,329,466,453,classicOnce?"Next launch: Classic  /  Cancel":"Outfit choices: Classic for one launch",delegate{classicOnce=!classicOnce;Invalidate();},classicOnce);
         string[] titles={"Resolution","Display target","Movement","Cheats"};
         int count=(flags&1)+((flags>>1)&1)+((flags>>2)&1);
         string[] values={settings[11]==1?"Software":settings[0]==4?"4K  ·  9×":scales[settings[0]]+"   /   "+(240*factors[settings[0]])+"p",
@@ -685,7 +708,7 @@ sealed class Studio : Form {
         Button(311,765,720,96,44,delegate{Page(page+1);});
         Button(312,906,720,136,44,delegate{Close();});
     }
-    [STAThread] static int Main(){
+    internal static int StartUI(bool play,bool showMenu){
         SetProcessDPIAware();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         bool fresh;
 #if QA
@@ -694,6 +717,10 @@ sealed class Studio : Form {
         using(var one=new System.Threading.Mutex(true,@"Local\RE2_USA_SLUS00421",out fresh)){
 #endif
             if(!fresh){MessageBox.Show("The launcher or game is already running.","RE2 USA");return 1;}
+#if PORTABLE
+            if(play && !showMenu && !DiscSetup.BothReady())return 3;
+            if(!DiscSetup.Ensure())return 0;
+#endif
             string dir=Find();if(dir==null)return 2;
             using(var app=new Studio(dir)){
 #if QA
@@ -750,6 +777,16 @@ sealed class Studio : Form {
                 }
                 app.Close();
 #else
+                if(play && !showMenu){
+                    app.Launch(app.settings[9],true);
+                    if(app.game==null)return 4;
+                    using(var process=app.game){
+                        process.WaitForExit();
+                        int result=process.ExitCode;
+                        app.Note("Exit code "+result);
+                        return result;
+                    }
+                }
                 Application.Run(app);
 #endif
             }
